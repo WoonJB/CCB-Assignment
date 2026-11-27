@@ -28,6 +28,9 @@ $pageTitle = 'Document Requests';
 require 'partials/header.php';
 ?>
 <h1>Document Requests</h1>
+<?php if (!empty($_SESSION['flash_error'])): ?>
+<p class="alert alert-error"><?= htmlspecialchars($_SESSION['flash_error']) ?></p>
+<?php unset($_SESSION['flash_error']); endif; ?>
 <p>Move each request through Pending &rarr; Processing &rarr; Ready &rarr; Collected (or Rejected). The note is shown to the student.</p>
 
 <form method="get" class="filter-bar">

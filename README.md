@@ -80,12 +80,24 @@ app. You are welcome to come up with your own instead.
 | **Payment tracking** | Easy | Add a Paid / Unpaid flag to document requests that the Registry ticks when the student pays, show it on My Requests, and stop a request moving to Processing until it's paid. |
 | **Fee statement** | Moderate | A `fees` table (item, amount, due date, paid) entered by the admin, and a page where students see what they owe and have paid. |
 | **Supporting document upload** | Easy | Let students attach a file (e.g. an IC copy) to a document request using the existing `handle_image_upload()` helper (stored on S3 when configured). |
-| **Request status history** | Easy | Record every status change in a `request_history` table and show a timeline on the student's request. |
 | **Announcements** | Easy | Admin posts announcements (title, message, date) shown on the homepage. New `announcements` table. |
 | **Admin dashboard** | Easy | An `admin/index.php` with counts of pending, processing and ready requests, and requests per document type. |
 
 Document any function you add in your report: what it does, before/after screenshots, and the
 tables or columns it uses.
+
+## Request status history
+
+Students can select **History** under My Requests to see when a request was
+submitted and when its status changed. Only the request owner can view it.
+Changing an admin note alone does not add a status event. Deleting a request
+(including cancelling a pending request) also deletes its history.
+
+For an existing installation, back up your database, select `self_service_db`
+in phpMyAdmin, and import `migrations/001_request_history.sql` once. Do not
+re-import the full schema into an existing database. The migration records a
+snapshot of each existing request's current status at migration time: earlier
+changes are unavailable. Fresh installations get the table from `schema.sql`.
 
 ## Tech stack
 
