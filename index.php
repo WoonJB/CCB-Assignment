@@ -151,7 +151,7 @@ require 'partials/header.php';
 </section>
 
 <section>
-<h2>My Requests</h2>
+<h2 id="my-requests">My Requests</h2>
 <?php if (!current_user_id()): ?>
 <p><a href="login.php">Login</a> with the account given to you by the Registry to see your results and request documents.</p>
 <?php elseif (empty($myRequests)): ?>
@@ -173,6 +173,7 @@ require 'partials/header.php';
 <td><span class="badge <?= status_badge_class($r['status']) ?>"><?= htmlspecialchars($r['status']) ?></span>
 <?php if ($r['admin_note']): ?><br><span class="stat-label"><?= htmlspecialchars($r['admin_note']) ?></span><?php endif; ?></td>
 <td>
+<a class="btn btn-secondary btn-small" href="request_history.php?id=<?= (int)$r['id'] ?>">History</a>
 <?php if ($r['status'] === 'Pending'): ?>
 <a class="btn btn-secondary btn-small" href="edit.php?id=<?= (int)$r['id'] ?>">Edit</a>
 <form action="delete.php" method="post" style="display:inline" onsubmit="return confirm('Cancel this request?');">

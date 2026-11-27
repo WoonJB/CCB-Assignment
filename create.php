@@ -58,11 +58,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $stmt = $conn->prepare('INSERT INTO document_requests (user_id, document_type_id, copies, purpose, delivery_method, total_fee) VALUES (?, ?, ?, ?, ?, ?)');
                 $stmt->bind_param('iiissd', $uid, $document_type_id, $copies, $purpose, $delivery_method, $total_fee);
-                $stmt->execute();
+                $created = $stmt->execute();
+                $requestId = $conn->insert_id;
                 $stmt->close();
-                $conn->commit();
-                header('Location: index.php');
-                exit;
+
+                // Keep the request and its first history entry together.
+                $history = $created ? $conn->prepare("INSERT INTO request_history (request_id, status, event_type) VALUES (?, 'Pending', 'created')") : false;
+                if ($history) {
+                    $history->bind_param('i', $requestId);
+                    $recorded = $history->execute();
+                    $history->close();
+                } else {
+                    $recorded = false;
+                }
+                if ($created && $recorded && $conn->commit()) {
+                    header('Location: index.php');
+                    exit;
+                }
+                $conn->rollback();
+                $error = 'Could not save your request. Please try again or contact the Registry.';
             }
         }
     }

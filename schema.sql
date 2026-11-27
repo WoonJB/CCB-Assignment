@@ -110,6 +110,21 @@ INSERT INTO document_requests (user_id, document_type_id, copies, purpose, deliv
 (2, 2, 1, 'Bank account opening', 'Email (Soft Copy)', 5.00, 'Ready', 'Sent to your student email.'),
 (2, 1, 2, 'Internship application', 'Collect at Registry Counter', 20.00, 'Processing', NULL);
 
+-- Status history is removed together with its request when it is deleted.
+CREATE TABLE request_history (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  request_id INT NOT NULL,
+  status ENUM('Pending', 'Processing', 'Ready', 'Collected', 'Rejected') NOT NULL,
+  event_type ENUM('created', 'changed', 'snapshot') NOT NULL,
+  recorded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (request_id, id),
+  FOREIGN KEY (request_id) REFERENCES document_requests(id) ON DELETE CASCADE
+);
+
+-- Seed requests have no earlier history; record their current state only.
+INSERT INTO request_history (request_id, status, event_type)
+SELECT id, status, 'snapshot' FROM document_requests;
+
 CREATE TABLE feedback (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
